@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>jprdsLNX.</title>
+<meta name="description" content="An interactive 3D look at the Arena headphones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<script>
+  // Module scripts and the GLB can't load from file://, so say so instead of hanging.
+  if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => {
+    document.getElementById('loader').classList.add('err');
+    document.getElementById('loadmsg').innerHTML = 'This page needs a local server to load the 3D model.<br>In this folder, run <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000</code>.';
+  });
+</script>
+<script>
+  // If the 3D code never starts (usually missing files), explain instead of sitting at 0%.
+  setTimeout(() => {
+    const l = document.getElementById('loader');
+    if (!l.classList.contains('done') && document.getElementById('loadpct').textContent === '0%' && !l.classList.contains('err')) {
+      l.classList.add('err');
+      document.getElementById('loadmsg').innerHTML = 'The 3D code didn’t start. Check that this folder contains <code>arena.glb</code> and the <code>vendor</code> folder, and that you opened the site with Live Server. Press F12 and look at the Console for details.';
+    }
+  }, 6000);
+</script>
+</head>
+<body data-sec="hero">
+
+<div id="loader" role="status">
+  <div class="mark">jprdsLNX</div>
+  <div class="track"><i id="loadfill"></i></div>
+  <p><span id="loadmsg">Loading the model</span> <span id="loadpct">0%</span></p>
+  <button id="retry" class="txt" hidden>Try again</button>
+</div>
+
+<canvas id="gl" aria-label="Interactive 3D model of the Arena headphones" role="img"></canvas>
+<div id="drag"></div>
+<div id="hs" aria-label="Design details on the model"></div>
+<div id="cur">Drag</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<nav>
+  <a href="#hero" class="brand">jprdsLNX</a>
+  <div>
+    <a href="#explore" data-for="explore">Explore</a>
+    <a href="#details" data-for="details">Details</a>
+    <a href="#perspective" data-for="perspective">Angles</a>
+    <a href="#features" data-for="features">Specs</a>
+    <a href="#finale" data-for="finale">Showcase</a>
+  </div>
+</nav>
+
+<main>
+  <section id="hero">
+    <div class="hero-copy" id="heroCopy">
+      <h1><span class="ln"><span>HeadPhone</span></span><span class="ln"><span>Showcase</span></span></h1>
+      <p class="sub">Experience every detail. Explore beyond the ordinary.</p>
+    </div>
+    <a href="#explore" class="scroll" aria-label="Scroll to explore"><span>Scroll</span><i></i></a>
+  </section>
+
+  <section id="explore">
+    <h2 class="rv">Pick it up.</h2>
+    <p class="rv">Drag to turn it over. Step in, step back, or let it turn on its own with the controls below. The small markers point to places worth a closer look.</p>
+  </section>
+
+  <section id="details">
+    <div class="dstick">
+      <div class="dlist">
+        <p class="dhead">Design details</p>
+        <ol id="dl">
+          <li class="di on"><h3>The headband</h3><div class="dp"><p>A single continuous arch in satin black, with a separate padded underside where it rests on your head.</p></div></li>
+          <li class="di"><h3>Ear cushions</h3><div class="dp"><p>Padded, oval and woven in a charcoal micro‑perforated fabric, with fine piping along the inner edge and where each cushion meets its cup.</p></div></li>
+          <li class="di"><h3>Ear cups</h3><div class="dp"><p>A sculpted shell in polished obsidian black, edged by a soft rim and a gasket line. Inside each one, a dark cloth cover sits inset.</p></div></li>
+          <li class="di"><h3>Hinges</h3><div class="dp"><p>A pivot and a small screw, seated in a socket on the cup, join each side to the band. Brushed silver, and one of the few bright touches on the whole piece.</p></div></li>
+          <li class="di"><h3>Adjustable sleeves</h3><div class="dp"><p>Black sleeves slide over brushed‑metal connectors, finished with end caps and thin collars. This is where the band changes length.</p></div></li>
+          <li class="di"><h3>Clean surfaces</h3><div class="dp"><p>The 3D model carries no buttons, ports or markings, so here the shape and the finishes do all the talking. The connections are covered under Specs.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="perspective">
+    <div class="pv">
+      <h2 class="rv">Every angle.</h2>
+      <div class="vl rv" id="vl">
+        <button data-v="front" class="on"><b>Front</b><span>The full arch, and the symmetry of the two cups.</span></button>
+        <button data-v="side"><b>Side</b><span>The profile of the cup, cushion and band.</span></button>
+        <button data-v="back"><b>Back</b><span>The same shape, seen from behind.</span></button>
+        <button data-v="top"><b>Top</b><span>The band and both cups from directly above.</span></button>
+        <button data-v="close"><b>Close‑up</b><span>Shell finish and hinge, up close.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="fhead rv">
+      <h2>The practical side.</h2>
+      <p>Product features and specifications.</p>
+    </div>
+    <div class="frows">
+      <article class="fr rv">
+        <h3>USB-C charging</h3>
+        <ul>
+          <li>Equipped with a USB-C charging port.</li>
+          <li>Supports USB-A to USB-C charging.</li>
+          <li>Convenient and easy to recharge using compatible USB power sources.</li>
+        </ul>
+      </article>
+      <article class="fr rv">
+        <h3>AUX wired audio</h3>
+        <ul>
+          <li>Features a 3.5 mm AUX audio jack.</li>
+          <li>Supports wired audio playback through compatible devices.</li>
+          <li>Provides an alternative connection when you prefer not to use wireless mode.</li>
+        </ul>
+      </article>
+      <article class="fr rv">
+        <h3>Protective carrying case</h3>
+        <ul>
+          <li>Includes a protective carrying case.</li>
+          <li>Helps protect the headphones from dust, scratches, and minor external impacts.</li>
+          <li>Keeps your headphones clean, organized, and easy to carry.</li>
+          <li>Ideal for storage and travel.</li>
+        </ul>
+      </article>
+      <article class="fr rv">
+        <h3>Convenient and portable design</h3>
+        <ul>
+          <li>Designed for convenient everyday use.</li>
+          <li>Easy to store and transport.</li>
+          <li>Suitable for home, school, office, and travel.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="finale">
+    <h2 class="rv">Nothing extra.</h2>
+    <p class="rv">Black fabric, a polished shell, a little brushed metal.</p>
+    <a href="#explore" class="txt rv">Explore again</a>
+  </section>
+
+  <section id="gift">
+    <p class="ghint" id="ghint">One more thing. Tap the gift.</p>
+    <button id="giftBtn" aria-label="Open the gift" aria-expanded="false">
+      <span class="gbox"></span>
+      <span class="glid"><i class="bow"></i></span>
+    </button>
+    <div class="lwrap"><article class="letter">
+      <p>A pleasant morning, afternoon, or evening to you, Tin!</p>
+      <p>Pasensya kay black ang na-order. I hope you'll like it!</p>
+    </article></div>
+  </section>
+</main>
+
+<div id="bar" role="toolbar" aria-label="Model controls">
+  <button id="bL" aria-label="Turn left" title="Turn left"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
+  <button id="bR" aria-label="Turn right" title="Turn right"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button>
+  <button id="bO" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+  <button id="bI" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+  <button id="bReset">Reset view</button>
+  <button id="bAuto" aria-pressed="false">Auto‑rotate</button>
+  <button id="bHs" aria-pressed="true">Markers</button>
+  <button id="bFs"><span>Full screen</span></button>
+</div>
+
+<footer>
+  <a href="#hero" class="brand">Arena</a>
+  <div>
+    <a href="#explore">Explore</a><a href="#details">Details</a><a href="#perspective">Angles</a><a href="#features">Specs</a><a href="#finale">Showcase</a>
+  </div>
+  <p>Model: Premium Black Wireless Headphones (arena.glb). Rendered with Three.js.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
